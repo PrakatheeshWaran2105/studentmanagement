@@ -1,13 +1,17 @@
 <?php
+
 session_start();
-require "config/database.php";
+
+require_once __DIR__ . "/config/database.php";
 
 // Redirect if already logged in
 if (isset($_SESSION["user_id"])) {
-    if (isset($_SESSION["role"]) && $_SESSION["role"] === "admin") {
+    if (($_SESSION["role"] ?? "") === "admin") {
         header("Location: dashboard.php");
         exit;
-    } elseif (isset($_SESSION["role"]) && $_SESSION["role"] === "student") {
+    }
+
+    if (($_SESSION["role"] ?? "") === "student") {
         header("Location: student-dashboard.php");
         exit;
     }
@@ -16,67 +20,36 @@ if (isset($_SESSION["user_id"])) {
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email    = trim($_POST["email"] ?? "");
+    $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    if ($email !== "" && $password !== "") {
-        $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    if ($email === "" || $password === "") {
+        $error = "Please enter both email and password.";
+    } else {
+        $stmt = $conn->prepare("
+            SELECT id, name, email, password, role, profile_image
+            FROM users
+            WHERE email = ? AND role = 'admin'
+            LIMIT 1
+        ");
+
         $stmt->execute([$email]);
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user["password"])) {
-            $_SESSION["user_id"]      = $user["id"];
-            $_SESSION["role"]         = $user["role"] ?? "admin";
-            $_SESSION["user_name"]    = $user["name"];
-            $_SESSION["email"]        = $user["email"];
+            session_regenerate_id(true);
+
+            $_SESSION["user_id"] = $user["id"];
+            $_SESSION["role"] = $user["role"];
+            $_SESSION["user_name"] = $user["name"];
+            $_SESSION["email"] = $user["email"];
             $_SESSION["profile_image"] = $user["profile_image"] ?? "";
+
             header("Location: dashboard.php");
             exit;
-        } else {
-            $error = "Invalid admin email or password.";
         }
-    } else {
-        $error = "Please enter both email and password.";
+
+        $error = "Invalid admin email or password.";
     }
 }
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Login - Workshop Portal</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-    <div class="auth-page">
-        <div class="auth-card">
-            <div class="auth-header">
-                <span class="auth-badge admin">🔑 Admin Portal</span>
-                <h1>Administrator Login</h1>
-                <p>Sign in with administrator credentials</p>
-            </div>
-
-            <?php if ($error): ?>
-                <div class="alert error">⚠️ <?= htmlspecialchars($error) ?></div>
-            <?php endif; ?>
-
-            <form method="post">
-                <div class="form-group">
-                    <label>Admin Email</label>
-                    <input type="email" name="email" placeholder="admin@example.com"
-                           value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
-                           required autofocus>
-                </div>
-
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" name="password" placeholder="Enter admin password" required>
-                </div>
-
-                <button type="submit" class="full">Sign In to Admin Dashboard</button>
-            </form>
-        </div>
-    </div>
-</body>
-</html>
