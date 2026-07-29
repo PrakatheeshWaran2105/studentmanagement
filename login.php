@@ -16,27 +16,27 @@ $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $identifier = trim($_POST["identifier"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $password   = $_POST["password"] ?? "";
 
-    if ($identifier && $password) {
-        $stmt = $conn->prepare("SELECT * FROM students WHERE (email = ? OR student_code = ?)");
+    if ($identifier !== "" && $password !== "") {
+        $stmt = $conn->prepare("SELECT * FROM students WHERE email = ? OR student_code = ?");
         $stmt->execute([$identifier, $identifier]);
         $student = $stmt->fetch();
 
         if ($student && !empty($student["password"]) && password_verify($password, $student["password"])) {
-            $_SESSION["user_id"] = $student["id"];
-            $_SESSION["role"] = "student";
-            $_SESSION["user_name"] = $student["name"];
-            $_SESSION["email"] = $student["email"];
+            $_SESSION["user_id"]      = $student["id"];
+            $_SESSION["role"]         = "student";
+            $_SESSION["user_name"]    = $student["name"];
+            $_SESSION["email"]        = $student["email"];
             $_SESSION["student_code"] = $student["student_code"];
             $_SESSION["profile_image"] = $student["profile_image"] ?? "";
             header("Location: student-dashboard.php");
             exit;
         } else {
-            $error = "Invalid student code/email or password";
+            $error = "Invalid student code/email or password.";
         }
     } else {
-        $error = "Please fill in all fields";
+        $error = "Please fill in all fields.";
     }
 }
 ?>
@@ -52,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="auth-page">
         <div class="auth-card">
             <div class="auth-header">
-                <span class="auth-badge student">👨‍🎓 Student Login</span>
+                <span class="auth-badge student">👨‍🎓 STUDENT LOGIN</span>
                 <h1>Student Portal</h1>
                 <p>Enter your student code or email to access your dashboard</p>
             </div>
@@ -64,7 +64,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <form method="post">
                 <div class="form-group">
                     <label>Student Code or Email</label>
-                    <input type="text" name="identifier" placeholder="e.g. STU1001 or student@example.com" value="<?= htmlspecialchars($_POST['identifier'] ?? '') ?>" required autofocus>
+                    <input type="text" name="identifier"
+                           placeholder="e.g. STU1001 or student@example.com"
+                           value="<?= htmlspecialchars($_POST['identifier'] ?? '') ?>"
+                           required autofocus>
                 </div>
 
                 <div class="form-group">
@@ -74,6 +77,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <button type="submit" class="full btn-student">Sign In as Student</button>
             </form>
+
+            <div class="auth-footer">
+                New student?
+                <a href="student-register.php" style="color: var(--student-primary); font-weight: 700;">
+                    Create New Student Account →
+                </a>
+            </div>
         </div>
     </div>
 </body>
