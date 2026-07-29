@@ -1,0 +1,1 @@
+<aside class="sidebar"><div class="logo">🎓 Workshop SMS</div><a href="dashboard.php">Dashboard</a><a href="add-student.php">Add Student</a><a href="students.php">View Students</a><a href="logout.php">Logout</a></aside>

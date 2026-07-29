@@ -1,0 +1,1 @@
+<?php require "partials/auth.php";require "config/database.php";$id=(int)($_GET["id"]??0);if($id){$s=$conn->prepare("DELETE FROM students WHERE id=?");$s->execute([$id]);}header("Location: students.php?msg=deleted");exit;?>
