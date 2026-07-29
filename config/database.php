@@ -1,26 +1,17 @@
 <?php
 
-$host = getenv('DB_HOST') ?: 'localhost';
-$port = getenv('DB_PORT') ?: '3306';
-$dbname = getenv('DB_NAME') ?: 'workshop_student_db';
-$username = getenv('DB_USER') ?: 'root';
-$password = getenv('DB_PASSWORD') ?: '';
-
 try {
     $conn = new PDO(
-        "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4",
-        $username,
-        $password,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false
-        ]
+        "mysql:host=" . getenv('DB_HOST') .
+        ";port=" . getenv('DB_PORT') .
+        ";dbname=" . getenv('DB_NAME') .
+        ";charset=utf8mb4",
+        getenv('DB_USER'),
+        getenv('DB_PASSWORD')
     );
 
-} catch (PDOException $e) {
-    error_log("Database connection failed: " . $e->getMessage());
+    echo "Database Connected Successfully";
 
-    die("Database connection failed. Check your Render environment variables.");
+} catch (PDOException $e) {
+    die($e->getMessage());
 }
-?>
