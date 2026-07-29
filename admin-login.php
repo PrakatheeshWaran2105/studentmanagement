@@ -2,7 +2,7 @@
 session_start();
 require "config/database.php";
 
-// Redirect if logged in
+// Redirect if already logged in
 if (isset($_SESSION["user_id"])) {
     if (isset($_SESSION["role"]) && $_SESSION["role"] === "admin") {
         header("Location: dashboard.php");
@@ -17,10 +17,10 @@ $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $password = trim($_POST["password"] ?? "");
 
-    if ($email && $password) {
-        $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    if ($email !== "" && $password !== "") {
+        $stmt = $conn->prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?)");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
 
@@ -36,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $error = "Invalid admin email or password";
         }
     } else {
-        $error = "Please fill in all fields";
+        $error = "Please enter both admin email and password";
     }
 }
 ?>
@@ -52,16 +52,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="auth-page">
         <div class="auth-card">
             <div class="auth-header">
-                <span class="auth-badge admin">🔑 Secret Admin Portal</span>
+                <span class="auth-badge admin">🔑 Admin Portal</span>
                 <h1>Administrator Login</h1>
                 <p>Sign in with administrator credentials</p>
-            </div>
-
-            <!-- Admin Credentials Info Box -->
-            <div class="alert info" style="font-size: 13px; margin-bottom: 20px;">
-                🔑 <strong>Default Admin Credentials:</strong><br>
-                Email: <code>admin@gmail.com</code><br>
-                Password: <code>admin123</code>
             </div>
 
             <?php if ($error): ?>
@@ -71,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <form method="post">
                 <div class="form-group">
                     <label>Admin Email</label>
-                    <input type="email" name="email" placeholder="admin@gmail.com" value="<?= htmlspecialchars($_POST['email'] ?? 'admin@gmail.com') ?>" required autofocus>
+                    <input type="email" name="email" placeholder="admin@example.com" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required autofocus>
                 </div>
 
                 <div class="form-group">
